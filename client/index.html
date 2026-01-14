@@ -11,6 +11,7 @@
             --bg: #0A0A0A;
             --card-bg: #1A1A1A;
             --text: #FFFFFF;
+            --path-color: rgba(255, 61, 0, 0.2);
         }
 
         * {
@@ -38,34 +39,58 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
+            padding-top: 100px;
         }
 
-        /* Forward motion background */
-        .viewport::before {
+        /* 3D Path / Road */
+        .path {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 120px;
+            background: linear-gradient(to bottom, 
+                transparent, 
+                var(--path-color) 20%, 
+                var(--path-color) 80%, 
+                transparent);
+            box-shadow: 0 0 40px var(--path-color);
+            transform: rotateX(45deg);
+            transform-origin: top;
+            z-index: 1;
+        }
+
+        /* Road markings */
+        .path::after {
             content: '';
             position: absolute;
-            inset: 0;
-            background: 
-                radial-gradient(circle at 50% 50%, rgba(255, 61, 0, 0.1) 0%, transparent 70%),
-                linear-gradient(45deg, #111 25%, transparent 25%) -50px 0,
-                linear-gradient(-45deg, #111 25%, transparent 25%) -50px 0;
-            background-size: 100px 100px;
-            opacity: 0.3;
-            animation: move-bg 2s linear infinite;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.2) 0px,
+                rgba(255, 255, 255, 0.2) 20px,
+                transparent 20px,
+                transparent 40px
+            );
+            animation: road-move 1s linear infinite;
         }
 
-        @keyframes move-bg {
+        @keyframes road-move {
             from { background-position: 0 0; }
-            to { background-position: 0 100px; }
+            to { background-position: 0 40px; }
         }
 
         .card-container {
-            width: 320px;
-            height: 420px;
+            width: 300px;
+            height: 380px;
             position: relative;
             z-index: 10;
             transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1);
+            margin-bottom: 20px;
         }
 
         .card {
@@ -74,7 +99,6 @@
             position: relative;
             transform-style: preserve-3d;
             transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            cursor: pointer;
         }
 
         .card.flipped {
@@ -91,10 +115,10 @@
             align-items: center;
             justify-content: center;
             background: var(--card-bg);
-            border: 6px solid rgba(255,255,255,0.05);
-            border-radius: 40px;
-            padding: 30px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 4px solid rgba(255,255,255,0.05);
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
         }
 
         .card-back {
@@ -105,71 +129,82 @@
         }
 
         .word-en {
-            font-size: 4rem;
+            font-size: 3.5rem;
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: -2px;
+            letter-spacing: -1px;
             text-align: center;
             line-height: 1;
         }
 
         .word-ru {
-            font-size: 3.5rem;
+            font-size: 3rem;
             font-weight: 900;
             text-align: center;
             line-height: 1;
         }
 
         .direction-label {
-            font-size: 1.2rem;
+            font-size: 1rem;
             font-weight: 800;
             opacity: 0.4;
-            margin-top: 24px;
+            margin-top: 15px;
             letter-spacing: 2px;
         }
 
-        /* Feedback overlays */
-        .flash {
+        /* Recognized Text traveling along path */
+        .traveler {
             position: absolute;
-            inset: 0;
-            z-index: 100;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-
-        .flash.correct { background: var(--accent); }
-        .flash.incorrect { background: var(--primary); }
-        .flash.active { opacity: 0.3; }
-
-        /* Recognized Text Display */
-        .recognized-container {
-            position: absolute;
-            bottom: 140px;
+            bottom: 120px;
             width: 100%;
             display: flex;
-            flex-direction: column;
-            align-items: center;
+            justify-content: center;
             z-index: 20;
+            transition: transform 0.3s ease-out;
+            pointer-events: none;
         }
 
-        .recognized-text {
-            font-size: 2.5rem;
+        .traveler-pill {
+            background: #FFF;
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 50px;
             font-weight: 900;
-            color: #FFF;
-            text-align: center;
-            text-shadow: 0 0 20px rgba(0,0,0,0.8);
-            max-width: 90%;
+            font-size: 1.4rem;
+            box-shadow: 0 10px 30px rgba(255,255,255,0.3);
             text-transform: uppercase;
-            min-height: 1.2em;
+            text-align: center;
+            max-width: 80%;
+            transform: translateY(0);
+        }
+
+        /* Traveling animation when speaking starts */
+        .traveling {
+            animation: move-up 1.5s ease-in infinite;
+        }
+
+        @keyframes move-up {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-400px) scale(0.6); opacity: 0; }
+        }
+
+        /* Final dash when answer is correct */
+        .dash-forward {
+            animation: dash 0.5s ease-in forwards;
+        }
+
+        @keyframes dash {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-300px) scale(0.5); opacity: 0; }
         }
 
         /* UI Controls */
         .mic-btn {
             position: absolute;
             bottom: 40px;
-            width: 84px;
-            height: 84px;
+            width: 80px;
+            height: 80px;
             background: #FFF;
             border: none;
             border-radius: 50%;
@@ -179,7 +214,7 @@
             cursor: pointer;
             z-index: 100;
             transition: all 0.2s;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
         }
 
         .mic-btn:active { transform: scale(0.9); }
@@ -190,18 +225,18 @@
 
         @keyframes mic-pulse {
             0% { box-shadow: 0 0 0 0 rgba(255, 61, 0, 0.7); }
-            70% { box-shadow: 0 0 0 25px rgba(255, 61, 0, 0); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 61, 0, 0); }
             100% { box-shadow: 0 0 0 0 rgba(255, 61, 0, 0); }
         }
 
-        /* Forward Motion Effect */
-        .move-forward {
-            animation: forward-burst 0.6s ease-in forwards;
+        /* Scene transition */
+        .scene-next {
+            animation: scene-zoom 0.6s ease-in forwards;
         }
 
-        @keyframes forward-burst {
+        @keyframes scene-zoom {
             0% { transform: scale(1) translateY(0); opacity: 1; }
-            100% { transform: scale(3) translateY(200px); opacity: 0; }
+            100% { transform: scale(2) translateY(300px); opacity: 0; }
         }
 
         .shake {
@@ -217,32 +252,33 @@
 
         .progress {
             position: absolute;
-            top: 30px;
+            top: 40px;
             display: flex;
-            gap: 10px;
-            width: 80%;
+            gap: 8px;
+            width: 70%;
             z-index: 50;
         }
 
         .dot {
             flex: 1;
-            height: 8px;
+            height: 6px;
             background: rgba(255,255,255,0.1);
-            border-radius: 4px;
-            transition: all 0.3s;
+            border-radius: 3px;
         }
 
-        .dot.active { background: var(--primary); transform: scaleY(1.5); }
+        .dot.active { background: var(--primary); }
         .dot.done { background: var(--accent); }
+
+        .hidden { display: none; }
     </style>
 </head>
 <body>
 
-    <div id="flash-overlay" class="flash"></div>
-
     <div class="viewport">
         <div class="progress" id="progress-dots"></div>
         
+        <div class="path"></div>
+
         <div class="card-container" id="card-wrapper">
             <div class="card" id="main-card">
                 <div class="card-face">
@@ -255,12 +291,12 @@
             </div>
         </div>
 
-        <div class="recognized-container">
-            <div id="recognized-output" class="recognized-text"></div>
+        <div class="traveler" id="traveler">
+            <div id="recognized-pill" class="traveler-pill hidden"></div>
         </div>
 
         <button class="mic-btn" id="mic-trigger">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
                 <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
             </svg>
@@ -286,9 +322,9 @@
         const wordEnEl = document.getElementById('word-en');
         const wordRuEl = document.getElementById('word-ru');
         const micTrigger = document.getElementById('mic-trigger');
-        const recognizedOutput = document.getElementById('recognized-output');
+        const traveler = document.getElementById('traveler');
+        const recognizedPill = document.getElementById('recognized-pill');
         const progressDots = document.getElementById('progress-dots');
-        const flashOverlay = document.getElementById('flash-overlay');
 
         function playBeep(freq, duration, type = 'sine') {
             const osc = audioCtx.createOscillator();
@@ -304,12 +340,12 @@
         }
 
         function playSuccess() {
-            playBeep(523.25, 0.1); // C5
-            setTimeout(() => playBeep(659.25, 0.2), 80); // E5
+            playBeep(523.25, 0.1);
+            setTimeout(() => playBeep(659.25, 0.2), 80);
         }
 
         function playError() {
-            playBeep(110, 0.3, 'square'); // A2
+            playBeep(110, 0.3, 'square');
         }
 
         function initProgress() {
@@ -335,14 +371,9 @@
             }
         }
 
-        function flash(type) {
-            flashOverlay.className = `flash ${type} active`;
-            setTimeout(() => flashOverlay.classList.remove('active'), 300);
-        }
-
         function setupSpeech() {
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRec) return alert('Speech API not supported');
+            if (!SpeechRec) return;
 
             recognition = new SpeechRec();
             recognition.lang = 'ru-RU';
@@ -351,17 +382,20 @@
             recognition.onstart = () => {
                 isListening = true;
                 micTrigger.classList.add('active');
-                recognizedOutput.textContent = '';
+                recognizedPill.classList.remove('hidden');
+                recognizedPill.textContent = '...';
+                traveler.classList.add('traveling');
             };
 
             recognition.onend = () => {
                 isListening = false;
                 micTrigger.classList.remove('active');
+                traveler.classList.remove('traveling');
             };
 
             recognition.onresult = (e) => {
                 const transcript = e.results[0][0].transcript;
-                recognizedOutput.textContent = transcript.toUpperCase();
+                recognizedPill.textContent = transcript.toUpperCase();
                 if (e.results[0].isFinal) validate(transcript);
             };
         }
@@ -377,20 +411,22 @@
 
         function success() {
             playSuccess();
-            flash('correct');
+            traveler.classList.remove('traveling');
+            recognizedPill.classList.add('dash-forward');
             mainCard.classList.add('flipped');
             
             setTimeout(() => {
-                cardWrapper.classList.add('move-forward');
+                cardWrapper.classList.add('scene-next');
                 setTimeout(() => {
                     currentIndex++;
                     if (currentIndex < words.length) {
-                        cardWrapper.classList.remove('move-forward');
+                        cardWrapper.classList.remove('scene-next');
                         mainCard.classList.remove('flipped');
+                        recognizedPill.className = 'traveler-pill hidden';
                         updateUI();
-                        recognizedOutput.textContent = '';
                     } else {
-                        recognizedOutput.textContent = 'ALL DONE! 🎉';
+                        recognizedPill.textContent = 'VICTORY!';
+                        recognizedPill.className = 'traveler-pill';
                     }
                 }, 600);
             }, 800);
@@ -398,7 +434,6 @@
 
         function failure() {
             playError();
-            flash('incorrect');
             mainCard.classList.add('shake');
             setTimeout(() => mainCard.classList.remove('shake'), 400);
         }
