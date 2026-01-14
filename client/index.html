@@ -8,11 +8,11 @@
         :root {
             --primary: #FF4D00;
             --accent: #2ECC71;
-            --bg: #0F0F0F;
-            --card-bg: #1E1E1E;
-            --text: #FFFFFF;
-            --path-color: rgba(255, 77, 0, 0.15);
-            --path-line: rgba(255, 255, 255, 0.08);
+            --bg: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text: #1A1A1A;
+            --path-color: rgba(0, 0, 0, 0.05);
+            --path-line: rgba(0, 0, 0, 0.1);
             --error: #E74C3C;
         }
 
@@ -24,6 +24,9 @@
         body {
             font-family: 'Inter', -apple-system, system-ui, sans-serif;
             background-color: var(--bg);
+            background-image: url('@assets/stock_images/clothing_store_aisle_682b8927.jpg');
+            background-size: cover;
+            background-position: center;
             color: var(--text);
             margin: 0;
             overflow: hidden;
@@ -41,13 +44,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            background: rgba(255, 255, 255, 0.4);
         }
 
         /* Stylized Road/Track */
         .path {
             position: absolute;
             width: 800px;
-            height: 120px;
+            height: 160px;
             background: linear-gradient(to right, 
                 transparent, 
                 var(--path-color) 15%, 
@@ -55,8 +59,9 @@
                 transparent);
             transform: rotateY(-25deg) rotateX(15deg) translateZ(-150px);
             z-index: 1;
-            border-top: 2px solid var(--path-line);
-            border-bottom: 2px solid var(--path-line);
+            border-top: 4px solid #FFF;
+            border-bottom: 4px solid #FFF;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
         }
 
         .path::after {
@@ -66,11 +71,11 @@
             left: 0;
             transform: translateY(-50%);
             width: 100%;
-            height: 2px;
+            height: 4px;
             background: repeating-linear-gradient(
                 to right,
-                var(--path-line) 0px,
-                var(--path-line) 40px,
+                #FFF 0px,
+                #FFF 40px,
                 transparent 40px,
                 transparent 80px
             );
@@ -114,22 +119,21 @@
             align-items: center;
             justify-content: center;
             background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 32px;
+            border: 8px solid #000;
+            border-radius: 20px;
             padding: 30px;
-            box-shadow: -30px 30px 60px rgba(0,0,0,0.8);
+            box-shadow: -30px 30px 0 rgba(0,0,0,0.2);
         }
 
         .card-back {
             transform: rotateY(180deg);
             background: var(--accent);
             color: #000;
-            border: none;
         }
 
         .word-en {
             font-size: 3.5rem;
-            font-weight: 800;
+            font-weight: 900;
             text-transform: uppercase;
             text-align: center;
             line-height: 1.1;
@@ -138,15 +142,15 @@
 
         .word-ru {
             font-size: 3rem;
-            font-weight: 800;
+            font-weight: 900;
             text-align: center;
             line-height: 1.1;
         }
 
         .direction-label {
             font-size: 1rem;
-            font-weight: 700;
-            opacity: 0.3;
+            font-weight: 800;
+            opacity: 0.5;
             margin-top: 20px;
             letter-spacing: 0.1em;
             text-transform: uppercase;
@@ -159,25 +163,45 @@
             z-index: 20;
             pointer-events: none;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
             transform-origin: center;
             will-change: transform;
         }
 
-        .player-pill {
-            background: #FFFFFF;
-            color: #000000;
-            padding: 16px 36px;
-            border-radius: 100px;
+        .meme-head {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+        }
+
+        .speech-bubble {
+            position: absolute;
+            bottom: 100%;
+            background: #FFF;
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 20px;
             font-weight: 900;
-            font-size: 1.8rem;
-            box-shadow: 0 15px 40px rgba(255,255,255,0.25);
+            font-size: 1.4rem;
+            border: 4px solid #000;
             text-transform: uppercase;
             text-align: center;
             white-space: nowrap;
-            border: none;
-            line-height: 1;
+            margin-bottom: 20px;
+            box-shadow: 10px 10px 0 rgba(0,0,0,0.1);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 15px;
+            border-style: solid;
+            border-color: #000 transparent transparent transparent;
         }
 
         /* Minimal UI Controls */
@@ -186,7 +210,8 @@
             bottom: 50px;
             width: 88px;
             height: 88px;
-            background: #FFFFFF;
+            background: #000;
+            color: #FFF;
             border: none;
             border-radius: 50%;
             display: flex;
@@ -195,7 +220,7 @@
             cursor: pointer;
             z-index: 100;
             transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            box-shadow: 0 10px 0 rgba(0,0,0,0.2);
         }
 
         .mic-btn.active { 
@@ -243,9 +268,10 @@
 
         .dot {
             flex: 1;
-            height: 4px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 2px;
+            height: 8px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 0;
+            border: 2px solid #000;
             transition: all 0.4s ease;
         }
 
@@ -260,7 +286,7 @@
             align-items: center;
             justify-content: center;
             z-index: 200;
-            background: rgba(0, 0, 0, 0.95);
+            background: rgba(255, 255, 255, 0.95);
             opacity: 0;
             transition: opacity 0.6s ease;
             pointer-events: none;
@@ -271,10 +297,12 @@
         .celebration-text {
             font-size: 4.5rem;
             font-weight: 900;
-            color: var(--accent);
+            color: #000;
             text-transform: uppercase;
             text-align: center;
             letter-spacing: -0.05em;
+            border: 10px solid #000;
+            padding: 20px 40px;
         }
     </style>
 </head>
@@ -297,7 +325,8 @@
         </div>
 
         <div id="player">
-            <div id="player-pill" class="player-pill">? ? ?</div>
+            <div id="speech-bubble" class="speech-bubble">...</div>
+            <img src="@assets/generated_images/meme_character_female_head_side-view.png" class="meme-head" alt="Meme Head">
         </div>
 
         <button class="mic-btn" id="mic-trigger">
@@ -332,7 +361,7 @@
         const wordRuEl = document.getElementById('word-ru');
         const micTrigger = document.getElementById('mic-trigger');
         const player = document.getElementById('player');
-        const playerPill = document.getElementById('player-pill');
+        const speechBubble = document.getElementById('speech-bubble');
         const progressDots = document.getElementById('progress-dots');
         const celebrationOverlay = document.getElementById('celebration');
 
@@ -451,7 +480,7 @@
                     if (currentIndex < words.length) {
                         cardWrapper.classList.remove('scene-next');
                         mainCard.classList.remove('flipped');
-                        playerPill.textContent = '? ? ?';
+                        speechBubble.textContent = '...';
                         playerX = 0;
                         state = 'moving';
                         updateUI();
@@ -494,7 +523,7 @@
 
             recognition.onresult = (e) => {
                 const transcript = e.results[0][0].transcript;
-                playerPill.textContent = transcript.toUpperCase();
+                speechBubble.textContent = transcript.toUpperCase();
                 if (e.results[0].isFinal) {
                     validate(transcript);
                 }
@@ -519,5 +548,7 @@
         initProgress();
         requestAnimationFrame(update);
     </script>
+</body>
+</html>
 </body>
 </html>
