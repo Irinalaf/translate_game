@@ -99,7 +99,7 @@
         }
 
         .card.flipped {
-            transform: rotateY(155deg); /* Adjusted for side view */
+            transform: rotateY(155deg);
         }
 
         .card-face {
@@ -158,8 +158,6 @@
             justify-content: center;
             align-items: center;
             transform-origin: center;
-            /* Move along path */
-            transform: translateX(0); 
         }
 
         .player-pill {
@@ -176,12 +174,12 @@
             border: 3px solid var(--primary);
         }
 
-        /* State: Idle / Unknown (Looped Bumping) */
-        .state-idle {
-            animation: idle-bump 2s infinite cubic-bezier(0.45, 0, 0.55, 1);
+        /* Continuous forward-bump loop */
+        .state-active {
+            animation: player-loop 2s infinite cubic-bezier(0.45, 0, 0.55, 1);
         }
 
-        @keyframes idle-bump {
+        @keyframes player-loop {
             0% { transform: translateX(0); }
             45% { transform: translateX(450px); } /* Reach card */
             50% { transform: translateX(460px) scale(1.1); } /* Hit */
@@ -189,18 +187,16 @@
             100% { transform: translateX(0); }
         }
 
-        /* State: Incorrect Answer (Collision + Recoil) */
         .state-incorrect {
             animation: fail-bump 0.8s forwards cubic-bezier(0.36, 0, 0.66, -0.56);
         }
 
         @keyframes fail-bump {
             0% { transform: translateX(400px); }
-            30% { transform: translateX(470px) scale(1.2); } /* Hard hit */
-            100% { transform: translateX(100px); } /* Recoil */
+            30% { transform: translateX(470px) scale(1.2); }
+            100% { transform: translateX(100px); }
         }
 
-        /* State: Correct Answer (Dash Through) */
         .state-correct {
             animation: success-dash 0.6s forwards ease-in;
         }
@@ -208,16 +204,6 @@
         @keyframes success-dash {
             0% { transform: translateX(400px); }
             100% { transform: translateX(1000px) scale(0.5); opacity: 0; }
-        }
-
-        /* State: Traveling (Generic forward motion while speaking) */
-        .state-traveling {
-            animation: travel 1.5s infinite linear;
-        }
-
-        @keyframes travel {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(450px); }
         }
 
         .mic-btn {
@@ -253,8 +239,8 @@
         }
 
         @keyframes scene-slide {
-            0% { transform: translateX(0) opacity(1); }
-            100% { transform: translateX(-500px) opacity(0); }
+            0% { transform: translateX(0); opacity: 1; }
+            100% { transform: translateX(-500px); opacity: 0; }
         }
 
         .shake {
@@ -309,15 +295,12 @@
             text-transform: uppercase;
             text-align: center;
         }
-
-        .hidden { display: none; }
     </style>
 </head>
 <body>
 
     <div class="viewport">
         <div class="progress" id="progress-dots"></div>
-        
         <div class="path"></div>
 
         <div class="card-container" id="card-wrapper">
@@ -332,9 +315,9 @@
             </div>
         </div>
 
-        <!-- Persistent Side-Moving Player Entity -->
-        <div id="player" class="state-idle">
-            <div id="player-pill" class="player-pill">? ? ?</div>
+        <!-- Single persistent moving player element -->
+        <div id="player" class="state-active">
+            <div id="player-pill" class="player-pill">...</div>
         </div>
 
         <button class="mic-btn" id="mic-trigger">
@@ -429,7 +412,7 @@
             recognition.onstart = () => {
                 isListening = true;
                 micTrigger.classList.add('active');
-                player.className = 'state-traveling';
+                // Movement continues while speaking
             };
 
             recognition.onend = () => {
@@ -465,8 +448,8 @@
                     if (currentIndex < words.length) {
                         cardWrapper.classList.remove('scene-next');
                         mainCard.classList.remove('flipped');
-                        playerPill.textContent = '? ? ?';
-                        player.className = 'state-idle';
+                        playerPill.textContent = '...';
+                        player.className = 'state-active';
                         updateUI();
                     } else {
                         celebrationOverlay.classList.add('active');
@@ -483,7 +466,7 @@
             setTimeout(() => {
                 mainCard.classList.remove('shake');
                 setTimeout(() => {
-                    if (!isListening) player.className = 'state-idle';
+                    if (!isListening) player.className = 'state-active';
                 }, 800);
             }, 400);
         }
