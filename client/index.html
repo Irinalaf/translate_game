@@ -11,7 +11,7 @@
             --bg: #0A0A0A;
             --card-bg: #1A1A1A;
             --text: #FFFFFF;
-            --path-color: rgba(255, 61, 0, 0.2);
+            --path-color: rgba(255, 61, 0, 0.15);
         }
 
         * {
@@ -35,60 +35,59 @@
             position: relative;
             width: 100%;
             height: 100%;
-            perspective: 1200px;
+            perspective: 1500px;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            padding-top: 100px;
+            justify-content: center;
         }
 
+        /* Angled Side View Path */
         .path {
             position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 120px;
-            background: linear-gradient(to bottom, 
+            width: 800px;
+            height: 100px;
+            background: linear-gradient(to right, 
                 transparent, 
                 var(--path-color) 20%, 
                 var(--path-color) 80%, 
                 transparent);
-            box-shadow: 0 0 40px var(--path-color);
-            transform: rotateX(45deg);
-            transform-origin: top;
+            box-shadow: 0 0 50px var(--path-color);
+            transform: rotateY(-30deg) rotateX(20deg) translateZ(-100px);
             z-index: 1;
         }
 
+        /* Road markings for movement feel */
         .path::after {
             content: '';
             position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 4px;
-            height: 100%;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 4px;
             background: repeating-linear-gradient(
-                to bottom,
-                rgba(255, 255, 255, 0.2) 0px,
-                rgba(255, 255, 255, 0.2) 20px,
-                transparent 20px,
-                transparent 40px
+                to right,
+                rgba(255, 255, 255, 0.1) 0px,
+                rgba(255, 255, 255, 0.1) 30px,
+                transparent 30px,
+                transparent 60px
             );
-            animation: road-move 1s linear infinite;
+            animation: road-move 0.8s linear infinite;
         }
 
         @keyframes road-move {
             from { background-position: 0 0; }
-            to { background-position: 0 40px; }
+            to { background-position: 60px 0; }
         }
 
+        /* Angled Card Position */
         .card-container {
-            width: 300px;
-            height: 380px;
-            position: relative;
+            position: absolute;
+            right: 15%;
+            width: 260px;
+            height: 360px;
             z-index: 10;
-            transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1);
-            margin-bottom: 20px;
+            transform: rotateY(-25deg);
         }
 
         .card {
@@ -100,7 +99,7 @@
         }
 
         .card.flipped {
-            transform: rotateY(180deg);
+            transform: rotateY(155deg); /* Adjusted for side view */
         }
 
         .card-face {
@@ -114,9 +113,9 @@
             justify-content: center;
             background: var(--card-bg);
             border: 4px solid rgba(255,255,255,0.05);
-            border-radius: 30px;
+            border-radius: 24px;
             padding: 20px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            box-shadow: -20px 20px 40px rgba(0,0,0,0.6);
         }
 
         .card-back {
@@ -127,87 +126,98 @@
         }
 
         .word-en {
-            font-size: 3.5rem;
+            font-size: 3rem;
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: -1px;
             text-align: center;
             line-height: 1;
         }
 
         .word-ru {
-            font-size: 3rem;
+            font-size: 2.5rem;
             font-weight: 900;
             text-align: center;
             line-height: 1;
         }
 
         .direction-label {
-            font-size: 1rem;
+            font-size: 0.9rem;
             font-weight: 800;
             opacity: 0.4;
             margin-top: 15px;
             letter-spacing: 2px;
         }
 
-        /* Persistent Player Element */
+        /* Persistent Player Entity */
         #player {
             position: absolute;
-            bottom: 120px;
-            width: 100%;
-            display: flex;
-            justify-content: center;
+            left: 10%;
             z-index: 20;
             pointer-events: none;
-            /* Using transition for manual resets, or animation for loops */
-            transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s;
-            opacity: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-origin: center;
+            /* Move along path */
+            transform: translateX(0); 
         }
 
         .player-pill {
             background: #FFF;
             color: #000;
-            padding: 12px 24px;
+            padding: 14px 28px;
             border-radius: 50px;
             font-weight: 900;
-            font-size: 1.4rem;
+            font-size: 1.5rem;
             box-shadow: 0 10px 30px rgba(255,255,255,0.3);
             text-transform: uppercase;
             text-align: center;
-            max-width: 80%;
+            white-space: nowrap;
+            border: 3px solid var(--primary);
         }
 
-        /* State Classes for the Player */
-        .state-traveling {
-            opacity: 1 !important;
-            animation: player-float 1.5s ease-in infinite;
+        /* State: Idle / Unknown (Looped Bumping) */
+        .state-idle {
+            animation: idle-bump 2s infinite cubic-bezier(0.45, 0, 0.55, 1);
         }
 
-        @keyframes player-float {
-            0% { transform: translateY(0) scale(1); opacity: 0; }
-            20% { opacity: 1; }
-            100% { transform: translateY(-400px) scale(0.6); opacity: 0; }
+        @keyframes idle-bump {
+            0% { transform: translateX(0); }
+            45% { transform: translateX(450px); } /* Reach card */
+            50% { transform: translateX(460px) scale(1.1); } /* Hit */
+            60% { transform: translateX(400px); } /* Bounce back */
+            100% { transform: translateX(0); }
         }
 
+        /* State: Incorrect Answer (Collision + Recoil) */
         .state-incorrect {
-            opacity: 1 !important;
-            animation: player-bounce 0.8s cubic-bezier(.36,.07,.19,.97) forwards;
+            animation: fail-bump 0.8s forwards cubic-bezier(0.36, 0, 0.66, -0.56);
         }
 
-        @keyframes player-bounce {
-            0% { transform: translateY(-380px) scale(0.65); }
-            30% { transform: translateY(-400px) scale(0.75); }
-            100% { transform: translateY(-100px) scale(1); }
+        @keyframes fail-bump {
+            0% { transform: translateX(400px); }
+            30% { transform: translateX(470px) scale(1.2); } /* Hard hit */
+            100% { transform: translateX(100px); } /* Recoil */
         }
 
+        /* State: Correct Answer (Dash Through) */
         .state-correct {
-            opacity: 1 !important;
-            animation: player-dash 0.5s ease-in forwards;
+            animation: success-dash 0.6s forwards ease-in;
         }
 
-        @keyframes player-dash {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-450px) scale(0.5); opacity: 0; }
+        @keyframes success-dash {
+            0% { transform: translateX(400px); }
+            100% { transform: translateX(1000px) scale(0.5); opacity: 0; }
+        }
+
+        /* State: Traveling (Generic forward motion while speaking) */
+        .state-traveling {
+            animation: travel 1.5s infinite linear;
+        }
+
+        @keyframes travel {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(450px); }
         }
 
         .mic-btn {
@@ -227,7 +237,6 @@
             box-shadow: 0 8px 25px rgba(0,0,0,0.3);
         }
 
-        .mic-btn:active { transform: scale(0.9); }
         .mic-btn.active { 
             background: var(--primary); 
             animation: mic-pulse 1s infinite;
@@ -240,12 +249,12 @@
         }
 
         .scene-next {
-            animation: scene-zoom 0.6s ease-in forwards;
+            animation: scene-slide 0.6s ease-in forwards;
         }
 
-        @keyframes scene-zoom {
-            0% { transform: scale(1) translateY(0); opacity: 1; }
-            100% { transform: scale(2) translateY(300px); opacity: 0; }
+        @keyframes scene-slide {
+            0% { transform: translateX(0) opacity(1); }
+            100% { transform: translateX(-500px) opacity(0); }
         }
 
         .shake {
@@ -253,10 +262,10 @@
         }
 
         @keyframes shake-err {
-            10%, 90% { transform: translate3d(-6px, 0, 0); }
-            20%, 80% { transform: translate3d(10px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-15px, 0, 0); }
-            40%, 60% { transform: translate3d(15px, 0, 0); }
+            10%, 90% { transform: translate3d(0, -4px, 0); }
+            20%, 80% { transform: translate3d(0, 8px, 0); }
+            30%, 50%, 70% { transform: translate3d(0, -12px, 0); }
+            40%, 60% { transform: translate3d(0, 12px, 0); }
         }
 
         .progress {
@@ -264,7 +273,7 @@
             top: 40px;
             display: flex;
             gap: 8px;
-            width: 70%;
+            width: 60%;
             z-index: 50;
         }
 
@@ -282,20 +291,16 @@
             position: absolute;
             inset: 0;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
             z-index: 200;
-            background: rgba(10, 10, 10, 0.8);
-            pointer-events: none;
+            background: rgba(10, 10, 10, 0.9);
             opacity: 0;
             transition: opacity 0.5s;
+            pointer-events: none;
         }
 
-        .celebration-overlay.active {
-            opacity: 1;
-            pointer-events: all;
-        }
+        .celebration-overlay.active { opacity: 1; pointer-events: all; }
 
         .celebration-text {
             font-size: 4rem;
@@ -303,29 +308,9 @@
             color: var(--accent);
             text-transform: uppercase;
             text-align: center;
-            line-height: 1;
-            animation: pop-in 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-            text-shadow: 0 0 30px rgba(0, 230, 118, 0.5);
         }
 
-        @keyframes pop-in {
-            0% { transform: scale(0.5); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .confetti-piece {
-            position: absolute;
-            width: 10px;
-            height: 20px;
-            background: var(--primary);
-            top: -20px;
-            opacity: 0;
-        }
-
-        @keyframes confetti-fall {
-            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-        }
+        .hidden { display: none; }
     </style>
 </head>
 <body>
@@ -347,9 +332,9 @@
             </div>
         </div>
 
-        <!-- Persistent Player Element -->
-        <div id="player">
-            <div id="player-pill" class="player-pill">...</div>
+        <!-- Persistent Side-Moving Player Entity -->
+        <div id="player" class="state-idle">
+            <div id="player-pill" class="player-pill">? ? ?</div>
         </div>
 
         <button class="mic-btn" id="mic-trigger">
@@ -360,7 +345,7 @@
         </button>
 
         <div id="celebration" class="celebration-overlay">
-            <div class="celebration-text">GREAT JOB!</div>
+            <div class="celebration-text">VICTORY!</div>
         </div>
     </div>
 
@@ -410,13 +395,6 @@
             playBeep(110, 0.3, 'square');
         }
 
-        function playCelebration() {
-            playBeep(523.25, 0.1, 'sine', 0.2);
-            setTimeout(() => playBeep(659.25, 0.1, 'sine', 0.2), 100);
-            setTimeout(() => playBeep(783.99, 0.1, 'sine', 0.2), 200);
-            setTimeout(() => playBeep(1046.50, 0.4, 'sine', 0.2), 300);
-        }
-
         function initProgress() {
             progressDots.innerHTML = '';
             words.forEach(() => {
@@ -451,14 +429,12 @@
             recognition.onstart = () => {
                 isListening = true;
                 micTrigger.classList.add('active');
-                playerPill.textContent = '...';
                 player.className = 'state-traveling';
             };
 
             recognition.onend = () => {
                 isListening = false;
                 micTrigger.classList.remove('active');
-                // Don't clear class immediately if we are in an animation state
             };
 
             recognition.onresult = (e) => {
@@ -489,10 +465,11 @@
                     if (currentIndex < words.length) {
                         cardWrapper.classList.remove('scene-next');
                         mainCard.classList.remove('flipped');
-                        player.className = '';
+                        playerPill.textContent = '? ? ?';
+                        player.className = 'state-idle';
                         updateUI();
                     } else {
-                        triggerCelebration();
+                        celebrationOverlay.classList.add('active');
                     }
                 }, 600);
             }, 800);
@@ -505,35 +482,10 @@
             
             setTimeout(() => {
                 mainCard.classList.remove('shake');
-                // Keep the incorrect state briefly for visualization
                 setTimeout(() => {
-                    if (!isListening) player.className = '';
+                    if (!isListening) player.className = 'state-idle';
                 }, 800);
             }, 400);
-        }
-
-        function triggerCelebration() {
-            playCelebration();
-            celebrationOverlay.classList.add('active');
-            createConfetti();
-            updateUI();
-        }
-
-        function createConfetti() {
-            const colors = [varProp('--primary'), varProp('--accent'), '#FFF', '#FFD700'];
-            for (let i = 0; i < 50; i++) {
-                const piece = document.createElement('div');
-                piece.className = 'confetti-piece';
-                piece.style.left = Math.random() * 100 + 'vw';
-                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                piece.style.animation = `confetti-fall ${2 + Math.random() * 2}s linear forwards`;
-                piece.style.animationDelay = Math.random() * 2 + 's';
-                document.body.appendChild(piece);
-            }
-        }
-
-        function varProp(name) {
-            return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
         }
 
         micTrigger.addEventListener('click', () => {
