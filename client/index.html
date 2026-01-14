@@ -384,6 +384,7 @@
 
                 // Check collision with card
                 if (playerX >= targetX) {
+                    playerX = targetX;
                     if (validationPending) {
                         if (lastAnswerCorrect) {
                             triggerSuccess();
@@ -393,7 +394,6 @@
                         validationPending = false;
                     } else {
                         // Idle bump
-                        playerX = targetX;
                         state = 'bouncing';
                         bounceDirection = -1;
                         bounceTarget = targetX - 60;
@@ -406,12 +406,11 @@
                     bounceDirection = 1;
                 } else if (bounceDirection === 1 && playerX >= targetX) {
                     playerX = targetX;
-                    // Resume moving forward if validation is now pending
-                    if (!validationPending) {
-                        bounceDirection = -1;
-                    } else {
+                    // Resume moving forward or continue idle bumping
+                    if (validationPending) {
                         state = 'moving';
-                        playerX = 0; // Reset for a clean "travel" feel or keep it flowing
+                    } else {
+                        bounceDirection = -1;
                     }
                 }
             } else if (state === 'dash') {
