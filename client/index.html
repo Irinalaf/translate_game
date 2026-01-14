@@ -2,217 +2,279 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voice Word Learner</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Voice Learner Pro</title>
     <style>
         :root {
-            --primary-color: #4a90e2;
-            --success-color: #2ecc71;
-            --error-color: #e74c3c;
-            --bg-color: #f0f2f5;
-            --card-bg: #ffffff;
-            --text-color: #2c3e50;
+            --primary: #FF3D00; /* Vibrant Orange-Red */
+            --accent: #00E676; /* Neon Green */
+            --bg: #0A0A0A;
+            --card-bg: #1A1A1A;
+            --text: #FFFFFF;
         }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            text-align: center;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 600px;
-            width: 100%;
-        }
-
-        .card {
-            background: var(--card-bg);
-            border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            padding: 40px 20px;
-            margin-bottom: 30px;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            position: relative;
-            min-height: 300px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .word-en {
-            font-size: 3rem;
-            font-weight: 800;
-            margin-bottom: 10px;
-            color: var(--text-color);
-        }
-
-        .direction {
-            font-size: 1.2rem;
-            color: #7f8c8d;
-            margin-bottom: 20px;
-            font-weight: 500;
-        }
-
-        .word-ru {
-            font-size: 2.5rem;
-            color: var(--success-color);
-            margin-top: 20px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            font-weight: 600;
-        }
-
-        .word-ru.visible {
-            opacity: 1;
-        }
-
-        .mic-btn {
-            background-color: var(--primary-color);
-            border: none;
-            border-radius: 50%;
-            width: 80px;
-            height: 80px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
-            transition: transform 0.2s, background-color 0.2s;
-            margin: 0 auto;
+        * {
+            box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
 
-        .mic-btn:active {
-            transform: scale(0.95);
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
         }
 
-        .mic-btn.listening {
-            background-color: #e74c3c;
-            animation: pulse 1.5s infinite;
+        /* 3D Scene Simulation */
+        .viewport {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            perspective: 1000px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
         }
 
-        .mic-icon {
-            width: 40px;
-            height: 40px;
-            fill: white;
+        /* Forward Moving Path */
+        .path {
+            position: absolute;
+            bottom: 0;
+            width: 200px;
+            height: 2000px;
+            background: linear-gradient(to top, var(--primary) 0%, transparent 100%);
+            transform: rotateX(75deg) translateZ(-100px);
+            opacity: 0.2;
+            z-index: 1;
         }
 
-        .feedback-area {
-            margin-top: 30px;
-            min-height: 60px;
-            font-size: 1.5rem;
+        /* Card System */
+        .card-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            z-index: 10;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
         }
 
-        .recognized-text {
-            color: var(--text-color);
-            font-style: italic;
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .status-message {
-            margin-top: 10px;
-            font-size: 1rem;
-            font-weight: 600;
+        .card.flipped {
+            transform: rotateY(180deg);
         }
 
-        .status-correct {
-            color: var(--success-color);
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-bg);
+            border: 4px solid rgba(255,255,255,0.1);
+            border-radius: 32px;
+            padding: 20px;
         }
 
-        .status-incorrect {
-            color: var(--error-color);
-        }
-
-        .progress {
-            margin-top: 20px;
-            font-size: 0.9rem;
-            color: #95a5a6;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .game-over {
-            font-size: 2rem;
-            color: var(--primary-color);
-        }
-
-        .restart-btn {
-            background-color: var(--primary-color);
-            color: white;
+        .card-back {
+            transform: rotateY(180deg);
+            background: var(--accent);
+            color: var(--bg);
             border: none;
-            padding: 12px 24px;
-            font-size: 1.2rem;
-            border-radius: 8px;
-            cursor: pointer;
+        }
+
+        .word-en {
+            font-size: 4.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            text-align: center;
+        }
+
+        .word-ru {
+            font-size: 4rem;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .direction-label {
+            font-size: 1rem;
+            font-weight: 700;
+            opacity: 0.5;
             margin-top: 20px;
         }
 
-        @keyframes pulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
-            }
-            70% {
-                box-shadow: 0 0 0 20px rgba(231, 76, 60, 0);
-            }
-            100% {
-                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
-            }
+        /* Dynamic Visualizer / Icon */
+        .visual-indicator {
+            position: absolute;
+            bottom: 120px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 20;
         }
 
-        /* Shake animation for incorrect answer */
-        .shake {
-            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        .translator-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(255, 61, 0, 0.4);
+        }
+
+        .recognized-pill {
+            background: #FFF;
+            color: #000;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 40px rgba(255,255,255,0.3);
+            max-width: 80%;
+            text-align: center;
+            transform: translateY(0);
+            animation: float 2s infinite ease-in-out;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .scene-forward {
+            animation: moveForward 0.8s ease-in forwards;
+        }
+
+        @keyframes moveForward {
+            0% { transform: scale(1) translateZ(0); opacity: 1; }
+            100% { transform: scale(2) translateZ(500px); opacity: 0; }
+        }
+
+        .bump-animation {
+            animation: bump 0.4s ease-out;
+        }
+
+        @keyframes bump {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-40px) scale(1.1); }
+            100% { transform: translateY(0); }
+        }
+
+        .incorrect-shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
         }
 
         @keyframes shake {
-            10%, 90% { transform: translate3d(-1px, 0, 0); }
-            20%, 80% { transform: translate3d(2px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-            40%, 60% { transform: translate3d(4px, 0, 0); }
+            10%, 90% { transform: translate3d(-4px, 0, 0); }
+            20%, 80% { transform: translate3d(8px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-12px, 0, 0); }
+            40%, 60% { transform: translate3d(12px, 0, 0); }
         }
+
+        /* Microphone Button */
+        .mic-trigger {
+            position: absolute;
+            bottom: 40px;
+            width: 90px;
+            height: 90px;
+            background: #FFF;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            transition: transform 0.2s;
+        }
+
+        .mic-trigger:active { transform: scale(0.9); }
+        .mic-trigger.active { background: var(--primary); animation: pulse 1s infinite; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 61, 0, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 61, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 61, 0, 0); }
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            padding: 0 40px;
+            display: flex;
+            gap: 8px;
+            z-index: 50;
+        }
+
+        .progress-segment {
+            flex: 1;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+        }
+
+        .progress-segment.active { background: var(--primary); }
+        .progress-segment.done { background: var(--accent); }
+
+        .hidden { display: none; }
     </style>
 </head>
 <body>
 
-    <div class="container" id="game-container">
-        <div class="card" id="card">
-            <div class="word-en" id="word-en">hello</div>
-            <div class="direction">EN → RU</div>
-            <div class="word-ru" id="word-ru">привет</div>
+    <div class="viewport">
+        <div class="progress-bar" id="progress-bar"></div>
+        
+        <div class="path"></div>
+
+        <div class="card-container" id="scene-container">
+            <div class="card" id="main-card">
+                <div class="card-face">
+                    <div class="word-en" id="word-en">HELLO</div>
+                    <div class="direction-label">EN → RU</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="word-ru" id="word-ru">ПРИВЕТ</div>
+                </div>
+            </div>
         </div>
 
-        <button class="mic-btn" id="mic-btn" aria-label="Start speaking">
-            <svg class="mic-icon" viewBox="0 0 24 24">
+        <div class="visual-indicator">
+            <div id="indicator-content" class="translator-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="white">
+                    <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+                </svg>
+            </div>
+        </div>
+
+        <button class="mic-trigger" id="mic-trigger">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
                 <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
             </svg>
         </button>
-
-        <div class="feedback-area">
-            <div id="recognized-text" class="recognized-text"></div>
-            <div id="status-message" class="status-message"></div>
-        </div>
-
-        <div class="progress" id="progress">Card 1 / 5</div>
-    </div>
-
-    <div id="completion-screen" class="hidden">
-        <div class="game-over">All words completed! 🎉</div>
-        <button class="restart-btn" id="restart-btn">Start Over</button>
     </div>
 
     <script>
-        // Data
         const words = [
             { en: 'hello', ru: 'привет' },
             { en: 'apple', ru: 'яблоко' },
@@ -221,36 +283,25 @@
             { en: 'tea', ru: 'чай' }
         ];
 
-        // State
         let currentIndex = 0;
         let isListening = false;
         let recognition;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-        // Elements
-        const cardEl = document.getElementById('card');
+        const sceneContainer = document.getElementById('scene-container');
+        const mainCard = document.getElementById('main-card');
         const wordEnEl = document.getElementById('word-en');
         const wordRuEl = document.getElementById('word-ru');
-        const micBtn = document.getElementById('mic-btn');
-        const recognizedTextEl = document.getElementById('recognized-text');
-        const statusMessageEl = document.getElementById('status-message');
-        const progressEl = document.getElementById('progress');
-        const gameContainer = document.getElementById('game-container');
-        const completionScreen = document.getElementById('completion-screen');
-        const restartBtn = document.getElementById('restart-btn');
+        const micTrigger = document.getElementById('mic-trigger');
+        const indicatorContent = document.getElementById('indicator-content');
+        const progressBar = document.getElementById('progress-bar');
 
-        // Audio
-        const successSound = new Audio('data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAAABmYWN0BAAAAAAAAABkYXRhAAAAAA=='); // Placeholder, will generate real beep using AudioContext
-        const errorSound = new Audio('data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAAABmYWN0BAAAAAAAAABkYXRhAAAAAA=='); // Placeholder
-
-        // Simple Audio Synthesis for feedback
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        
-        function playTone(freq, type, duration) {
+        function playTone(freq, type, duration, volume = 0.1) {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = type;
             osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
@@ -259,132 +310,137 @@
         }
 
         function playSuccess() {
-            playTone(600, 'sine', 0.1);
-            setTimeout(() => playTone(800, 'sine', 0.2), 100);
+            playTone(440, 'sine', 0.1);
+            setTimeout(() => playTone(880, 'sine', 0.3), 100);
         }
 
         function playError() {
-            playTone(300, 'sawtooth', 0.3);
-            setTimeout(() => playTone(200, 'sawtooth', 0.3), 150);
+            playTone(150, 'square', 0.2, 0.05);
+            setTimeout(() => playTone(100, 'square', 0.3, 0.05), 100);
         }
 
-        // Init Speech Recognition
-        function initSpeech() {
-            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                recognition = new SpeechRecognition();
-                recognition.lang = 'ru-RU';
-                recognition.continuous = false;
-                recognition.interimResults = true;
+        function initProgress() {
+            progressBar.innerHTML = '';
+            words.forEach((_, i) => {
+                const seg = document.createElement('div');
+                seg.className = 'progress-segment';
+                progressBar.appendChild(seg);
+            });
+            updateProgress();
+        }
 
-                recognition.onstart = () => {
-                    isListening = true;
-                    micBtn.classList.add('listening');
-                    recognizedTextEl.textContent = '...';
-                    statusMessageEl.textContent = '';
-                    statusMessageEl.className = 'status-message';
-                };
-
-                recognition.onend = () => {
-                    isListening = false;
-                    micBtn.classList.remove('listening');
-                };
-
-                recognition.onresult = (event) => {
-                    const transcript = Array.from(event.results)
-                        .map(result => result[0])
-                        .map(result => result.transcript)
-                        .join('');
-                    
-                    recognizedTextEl.textContent = transcript;
-
-                    if (event.results[0].isFinal) {
-                        checkAnswer(transcript);
-                    }
-                };
-
-                recognition.onerror = (event) => {
-                    console.error('Speech recognition error', event.error);
-                    isListening = false;
-                    micBtn.classList.remove('listening');
-                    statusMessageEl.textContent = 'Error: ' + event.error;
-                };
-            } else {
-                alert('Web Speech API is not supported in this browser. Please use Chrome or Safari.');
-                micBtn.disabled = true;
+        function updateProgress() {
+            const segments = progressBar.children;
+            for(let i=0; i<segments.length; i++) {
+                segments[i].className = 'progress-segment';
+                if (i < currentIndex) segments[i].classList.add('done');
+                if (i === currentIndex) segments[i].classList.add('active');
             }
         }
 
-        // Game Logic
-        function updateCard() {
-            if (currentIndex >= words.length) {
-                gameContainer.classList.add('hidden');
-                completionScreen.classList.remove('hidden');
-                return;
-            }
+        function setupRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return;
 
-            const word = words[currentIndex];
-            wordEnEl.textContent = word.en;
-            wordRuEl.textContent = word.ru;
-            wordRuEl.classList.remove('visible');
-            recognizedTextEl.textContent = '';
-            statusMessageEl.textContent = '';
-            progressEl.textContent = `Card ${currentIndex + 1} / ${words.length}`;
-            cardEl.classList.remove('shake');
-        }
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ru-RU';
+            recognition.interimResults = true;
 
-        function checkAnswer(spokenText) {
-            const correctText = words[currentIndex].ru;
-            const normalizedSpoken = spokenText.trim().toLowerCase();
-            const normalizedCorrect = correctText.trim().toLowerCase();
+            recognition.onstart = () => {
+                isListening = true;
+                micTrigger.classList.add('active');
+            };
 
-            if (normalizedSpoken === normalizedCorrect) {
-                // Correct
-                wordRuEl.classList.add('visible');
-                statusMessageEl.textContent = 'Correct!';
-                statusMessageEl.className = 'status-message status-correct';
-                playSuccess();
+            recognition.onend = () => {
+                isListening = false;
+                micTrigger.classList.remove('active');
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                showRecognizedText(transcript);
                 
+                if (event.results[0].isFinal) {
+                    validateAnswer(transcript);
+                }
+            };
+        }
+
+        function showRecognizedText(text) {
+            indicatorContent.innerHTML = `<div class="recognized-pill">${text.toUpperCase()}</div>`;
+            indicatorContent.className = 'recognized-pill-container';
+        }
+
+        function resetIndicator() {
+            indicatorContent.className = 'translator-icon';
+            indicatorContent.innerHTML = `
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="white">
+                    <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+                </svg>`;
+        }
+
+        function validateAnswer(spoken) {
+            const correct = words[currentIndex].ru;
+            if (spoken.trim().toLowerCase() === correct.toLowerCase()) {
+                handleSuccess();
+            } else {
+                handleFailure();
+            }
+        }
+
+        function handleSuccess() {
+            playSuccess();
+            mainCard.classList.add('flipped');
+            
+            setTimeout(() => {
+                sceneContainer.classList.add('scene-forward');
                 setTimeout(() => {
                     currentIndex++;
-                    updateCard();
-                }, 1500);
-            } else {
-                // Incorrect
-                statusMessageEl.textContent = 'Try again';
-                statusMessageEl.className = 'status-message status-incorrect';
-                playError();
-                cardEl.classList.add('shake');
-                setTimeout(() => cardEl.classList.remove('shake'), 500);
-            }
+                    if (currentIndex < words.length) {
+                        nextWord();
+                    } else {
+                        finishGame();
+                    }
+                }, 800);
+            }, 1000);
         }
 
-        // Event Listeners
-        micBtn.addEventListener('click', () => {
-            if (!recognition) initSpeech();
+        function handleFailure() {
+            playError();
+            indicatorContent.classList.add('bump-animation');
+            mainCard.classList.add('incorrect-shake');
             
-            if (isListening) {
-                recognition.stop();
-            } else {
-                // Resume audio context if needed (mobile browsers)
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-                recognition.start();
-            }
+            setTimeout(() => {
+                indicatorContent.classList.remove('bump-animation');
+                mainCard.classList.remove('incorrect-shake');
+                resetIndicator();
+            }, 800);
+        }
+
+        function nextWord() {
+            sceneContainer.className = 'card-container';
+            mainCard.className = 'card';
+            wordEnEl.textContent = words[currentIndex].en.toUpperCase();
+            wordRuEl.textContent = words[currentIndex].ru.toUpperCase();
+            resetIndicator();
+            updateProgress();
+        }
+
+        function finishGame() {
+            sceneContainer.innerHTML = '<div class="word-en" style="font-size: 3rem">VICTORY</div>';
+            sceneContainer.className = 'card-container';
+            updateProgress();
+        }
+
+        micTrigger.addEventListener('click', () => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (!recognition) setupRecognition();
+            if (isListening) recognition.stop();
+            else recognition.start();
         });
 
-        restartBtn.addEventListener('click', () => {
-            currentIndex = 0;
-            completionScreen.classList.add('hidden');
-            gameContainer.classList.remove('hidden');
-            updateCard();
-        });
-
-        // Initialize
-        initSpeech();
-        updateCard();
-
+        initProgress();
+        nextWord();
     </script>
 </body>
 </html>
