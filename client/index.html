@@ -317,7 +317,7 @@
 
         <!-- Single persistent moving player element -->
         <div id="player" class="state-active">
-            <div id="player-pill" class="player-pill">...</div>
+            <div id="player-pill" class="player-pill">? ? ?</div>
         </div>
 
         <button class="mic-btn" id="mic-trigger">
@@ -412,7 +412,6 @@
             recognition.onstart = () => {
                 isListening = true;
                 micTrigger.classList.add('active');
-                // Movement continues while speaking
             };
 
             recognition.onend = () => {
@@ -422,6 +421,7 @@
 
             recognition.onresult = (e) => {
                 const transcript = e.results[0][0].transcript;
+                // Replace textContent of the existing moving element
                 playerPill.textContent = transcript.toUpperCase();
                 if (e.results[0].isFinal) validate(transcript);
             };
@@ -448,7 +448,7 @@
                     if (currentIndex < words.length) {
                         cardWrapper.classList.remove('scene-next');
                         mainCard.classList.remove('flipped');
-                        playerPill.textContent = '...';
+                        playerPill.textContent = '? ? ?';
                         player.className = 'state-active';
                         updateUI();
                     } else {
