@@ -1,15 +1,390 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fira+Code:wght@300..700&family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@100..900&family=Oxanium:wght@200..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&family=Space+Grotesk:wght@300..700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Word Learner</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .word-en {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .direction {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .word-ru {
+            font-size: 2.5rem;
+            color: var(--success-color);
+            margin-top: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-weight: 600;
+        }
+
+        .word-ru.visible {
+            opacity: 1;
+        }
+
+        .mic-btn {
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+            transition: transform 0.2s, background-color 0.2s;
+            margin: 0 auto;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .mic-btn:active {
+            transform: scale(0.95);
+        }
+
+        .mic-btn.listening {
+            background-color: #e74c3c;
+            animation: pulse 1.5s infinite;
+        }
+
+        .mic-icon {
+            width: 40px;
+            height: 40px;
+            fill: white;
+        }
+
+        .feedback-area {
+            margin-top: 30px;
+            min-height: 60px;
+            font-size: 1.5rem;
+        }
+
+        .recognized-text {
+            color: var(--text-color);
+            font-style: italic;
+        }
+
+        .status-message {
+            margin-top: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .status-correct {
+            color: var(--success-color);
+        }
+
+        .status-incorrect {
+            color: var(--error-color);
+        }
+
+        .progress {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #95a5a6;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .game-over {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .restart-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 20px rgba(231, 76, 60, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+            }
+        }
+
+        /* Shake animation for incorrect answer */
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="game-container">
+        <div class="card" id="card">
+            <div class="word-en" id="word-en">hello</div>
+            <div class="direction">EN → RU</div>
+            <div class="word-ru" id="word-ru">привет</div>
+        </div>
+
+        <button class="mic-btn" id="mic-btn" aria-label="Start speaking">
+            <svg class="mic-icon" viewBox="0 0 24 24">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            </svg>
+        </button>
+
+        <div class="feedback-area">
+            <div id="recognized-text" class="recognized-text"></div>
+            <div id="status-message" class="status-message"></div>
+        </div>
+
+        <div class="progress" id="progress">Card 1 / 5</div>
+    </div>
+
+    <div id="completion-screen" class="hidden">
+        <div class="game-over">All words completed! 🎉</div>
+        <button class="restart-btn" id="restart-btn">Start Over</button>
+    </div>
+
+    <script>
+        // Data
+        const words = [
+            { en: 'hello', ru: 'привет' },
+            { en: 'apple', ru: 'яблоко' },
+            { en: 'milk', ru: 'молоко' },
+            { en: 'mirror', ru: 'зеркало' },
+            { en: 'tea', ru: 'чай' }
+        ];
+
+        // State
+        let currentIndex = 0;
+        let isListening = false;
+        let recognition;
+
+        // Elements
+        const cardEl = document.getElementById('card');
+        const wordEnEl = document.getElementById('word-en');
+        const wordRuEl = document.getElementById('word-ru');
+        const micBtn = document.getElementById('mic-btn');
+        const recognizedTextEl = document.getElementById('recognized-text');
+        const statusMessageEl = document.getElementById('status-message');
+        const progressEl = document.getElementById('progress');
+        const gameContainer = document.getElementById('game-container');
+        const completionScreen = document.getElementById('completion-screen');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Audio
+        const successSound = new Audio('data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAAABmYWN0BAAAAAAAAABkYXRhAAAAAA=='); // Placeholder, will generate real beep using AudioContext
+        const errorSound = new Audio('data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAAABmYWN0BAAAAAAAAABkYXRhAAAAAA=='); // Placeholder
+
+        // Simple Audio Synthesis for feedback
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(freq, type, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playSuccess() {
+            playTone(600, 'sine', 0.1);
+            setTimeout(() => playTone(800, 'sine', 0.2), 100);
+        }
+
+        function playError() {
+            playTone(300, 'sawtooth', 0.3);
+            setTimeout(() => playTone(200, 'sawtooth', 0.3), 150);
+        }
+
+        // Init Speech Recognition
+        function initSpeech() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.lang = 'ru-RU';
+                recognition.continuous = false;
+                recognition.interimResults = true;
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    micBtn.classList.add('listening');
+                    recognizedTextEl.textContent = '...';
+                    statusMessageEl.textContent = '';
+                    statusMessageEl.className = 'status-message';
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    micBtn.classList.remove('listening');
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = Array.from(event.results)
+                        .map(result => result[0])
+                        .map(result => result.transcript)
+                        .join('');
+                    
+                    recognizedTextEl.textContent = transcript;
+
+                    if (event.results[0].isFinal) {
+                        checkAnswer(transcript);
+                    }
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error', event.error);
+                    isListening = false;
+                    micBtn.classList.remove('listening');
+                    statusMessageEl.textContent = 'Error: ' + event.error;
+                };
+            } else {
+                alert('Web Speech API is not supported in this browser. Please use Chrome or Safari.');
+                micBtn.disabled = true;
+            }
+        }
+
+        // Game Logic
+        function updateCard() {
+            if (currentIndex >= words.length) {
+                gameContainer.classList.add('hidden');
+                completionScreen.classList.remove('hidden');
+                return;
+            }
+
+            const word = words[currentIndex];
+            wordEnEl.textContent = word.en;
+            wordRuEl.textContent = word.ru;
+            wordRuEl.classList.remove('visible');
+            recognizedTextEl.textContent = '';
+            statusMessageEl.textContent = '';
+            progressEl.textContent = `Card ${currentIndex + 1} / ${words.length}`;
+            cardEl.classList.remove('shake');
+        }
+
+        function checkAnswer(spokenText) {
+            const correctText = words[currentIndex].ru;
+            const normalizedSpoken = spokenText.trim().toLowerCase();
+            const normalizedCorrect = correctText.trim().toLowerCase();
+
+            if (normalizedSpoken === normalizedCorrect) {
+                // Correct
+                wordRuEl.classList.add('visible');
+                statusMessageEl.textContent = 'Correct!';
+                statusMessageEl.className = 'status-message status-correct';
+                playSuccess();
+                
+                setTimeout(() => {
+                    currentIndex++;
+                    updateCard();
+                }, 1500);
+            } else {
+                // Incorrect
+                statusMessageEl.textContent = 'Try again';
+                statusMessageEl.className = 'status-message status-incorrect';
+                playError();
+                cardEl.classList.add('shake');
+                setTimeout(() => cardEl.classList.remove('shake'), 500);
+            }
+        }
+
+        // Event Listeners
+        micBtn.addEventListener('click', () => {
+            if (!recognition) initSpeech();
+            
+            if (isListening) {
+                recognition.stop();
+            } else {
+                // Resume audio context if needed (mobile browsers)
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                recognition.start();
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            currentIndex = 0;
+            completionScreen.classList.add('hidden');
+            gameContainer.classList.remove('hidden');
+            updateCard();
+        });
+
+        // Initialize
+        initSpeech();
+        updateCard();
+
+    </script>
+</body>
 </html>
