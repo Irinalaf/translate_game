@@ -43,7 +43,6 @@
             padding-top: 100px;
         }
 
-        /* 3D Path / Road */
         .path {
             position: absolute;
             top: 0;
@@ -60,7 +59,6 @@
             z-index: 1;
         }
 
-        /* Road markings */
         .path::after {
             content: '';
             position: absolute;
@@ -152,19 +150,21 @@
             letter-spacing: 2px;
         }
 
-        /* Recognized Text traveling along path */
-        .traveler {
+        /* Persistent Player Element */
+        #player {
             position: absolute;
             bottom: 120px;
             width: 100%;
             display: flex;
             justify-content: center;
             z-index: 20;
-            transition: transform 0.3s ease-out;
             pointer-events: none;
+            /* Using transition for manual resets, or animation for loops */
+            transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s;
+            opacity: 0;
         }
 
-        .traveler-pill {
+        .player-pill {
             background: #FFF;
             color: #000;
             padding: 12px 24px;
@@ -175,42 +175,41 @@
             text-transform: uppercase;
             text-align: center;
             max-width: 80%;
-            transform: translateY(0);
         }
 
-        /* Traveling animation when speaking starts */
-        .traveling {
-            animation: move-up 1.5s ease-in infinite;
+        /* State Classes for the Player */
+        .state-traveling {
+            opacity: 1 !important;
+            animation: player-float 1.5s ease-in infinite;
         }
 
-        @keyframes move-up {
+        @keyframes player-float {
             0% { transform: translateY(0) scale(1); opacity: 0; }
             20% { opacity: 1; }
             100% { transform: translateY(-400px) scale(0.6); opacity: 0; }
         }
 
-        /* Collision / Bounce animation for incorrect answer */
-        .collide-bounce {
-            animation: bounce-back 0.8s cubic-bezier(.36,.07,.19,.97) forwards;
+        .state-incorrect {
+            opacity: 1 !important;
+            animation: player-bounce 0.8s cubic-bezier(.36,.07,.19,.97) forwards;
         }
 
-        @keyframes bounce-back {
+        @keyframes player-bounce {
             0% { transform: translateY(-380px) scale(0.65); }
-            30% { transform: translateY(-400px) scale(0.75); } /* Impact peak */
-            100% { transform: translateY(-100px) scale(1); } /* Recoil position */
+            30% { transform: translateY(-400px) scale(0.75); }
+            100% { transform: translateY(-100px) scale(1); }
         }
 
-        /* Final dash when answer is correct */
-        .dash-forward {
-            animation: dash 0.5s ease-in forwards;
+        .state-correct {
+            opacity: 1 !important;
+            animation: player-dash 0.5s ease-in forwards;
         }
 
-        @keyframes dash {
+        @keyframes player-dash {
             0% { transform: translateY(0) scale(1); }
             100% { transform: translateY(-450px) scale(0.5); opacity: 0; }
         }
 
-        /* UI Controls */
         .mic-btn {
             position: absolute;
             bottom: 40px;
@@ -240,7 +239,6 @@
             100% { box-shadow: 0 0 0 0 rgba(255, 61, 0, 0); }
         }
 
-        /* Scene transition */
         .scene-next {
             animation: scene-zoom 0.6s ease-in forwards;
         }
@@ -280,9 +278,6 @@
         .dot.active { background: var(--primary); }
         .dot.done { background: var(--accent); }
 
-        .hidden { display: none; }
-
-        /* Celebration Styles */
         .celebration-overlay {
             position: absolute;
             inset: 0;
@@ -352,8 +347,9 @@
             </div>
         </div>
 
-        <div class="traveler" id="traveler">
-            <div id="recognized-pill" class="traveler-pill hidden"></div>
+        <!-- Persistent Player Element -->
+        <div id="player">
+            <div id="player-pill" class="player-pill">...</div>
         </div>
 
         <button class="mic-btn" id="mic-trigger">
@@ -387,8 +383,8 @@
         const wordEnEl = document.getElementById('word-en');
         const wordRuEl = document.getElementById('word-ru');
         const micTrigger = document.getElementById('mic-trigger');
-        const traveler = document.getElementById('traveler');
-        const recognizedPill = document.getElementById('recognized-pill');
+        const player = document.getElementById('player');
+        const playerPill = document.getElementById('player-pill');
         const progressDots = document.getElementById('progress-dots');
         const celebrationOverlay = document.getElementById('celebration');
 
@@ -455,21 +451,19 @@
             recognition.onstart = () => {
                 isListening = true;
                 micTrigger.classList.add('active');
-                recognizedPill.classList.remove('hidden');
-                recognizedPill.className = 'traveler-pill';
-                recognizedPill.textContent = '...';
-                traveler.classList.add('traveling');
+                playerPill.textContent = '...';
+                player.className = 'state-traveling';
             };
 
             recognition.onend = () => {
                 isListening = false;
                 micTrigger.classList.remove('active');
-                traveler.classList.remove('traveling');
+                // Don't clear class immediately if we are in an animation state
             };
 
             recognition.onresult = (e) => {
                 const transcript = e.results[0][0].transcript;
-                recognizedPill.textContent = transcript.toUpperCase();
+                playerPill.textContent = transcript.toUpperCase();
                 if (e.results[0].isFinal) validate(transcript);
             };
         }
@@ -485,8 +479,7 @@
 
         function success() {
             playSuccess();
-            traveler.classList.remove('traveling');
-            recognizedPill.classList.add('dash-forward');
+            player.className = 'state-correct';
             mainCard.classList.add('flipped');
             
             setTimeout(() => {
@@ -496,7 +489,7 @@
                     if (currentIndex < words.length) {
                         cardWrapper.classList.remove('scene-next');
                         mainCard.classList.remove('flipped');
-                        recognizedPill.className = 'traveler-pill hidden';
+                        player.className = '';
                         updateUI();
                     } else {
                         triggerCelebration();
@@ -507,14 +500,14 @@
 
         function failure() {
             playError();
-            traveler.classList.remove('traveling');
-            recognizedPill.classList.add('collide-bounce');
+            player.className = 'state-incorrect';
             mainCard.classList.add('shake');
             
             setTimeout(() => {
                 mainCard.classList.remove('shake');
+                // Keep the incorrect state briefly for visualization
                 setTimeout(() => {
-                    recognizedPill.classList.remove('collide-bounce');
+                    if (!isListening) player.className = '';
                 }, 800);
             }, 400);
         }
